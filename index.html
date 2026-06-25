@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Data Science Lab Platform</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600;700;800;900&display=swap');
+:root{
+  --bg:#05080F;--bg2:#080C16;--bg3:#0C1220;--panel:#0A0F1C;
+  --border:#0F1C36;--ds1:#00C9FF;--ds2:#F7971E;--ds3:#7C3AED;
+  --green:#10B981;--red:#EF4444;--pink:#EC4899;--teal:#14B8A6;
+  --text:#B8CCE8;--text-dim:#2A3A5A;--text-bright:#E8F0FF;
+  --mono:'IBM Plex Mono',monospace;--head:'DM Sans',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--head);min-height:100vh;}
+.hdr{background:linear-gradient(90deg,#030508,#050A15);border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;position:sticky;top:0;z-index:100;}
+.logo{font-size:1.35rem;font-weight:800;color:var(--text-bright);display:flex;align-items:center;gap:10px;letter-spacing:-0.02em;}
+.ds-badge{background:linear-gradient(135deg,var(--ds1),var(--ds3));color:#fff;padding:4px 12px;border-radius:4px;font-size:0.65rem;font-family:var(--mono);font-weight:600;letter-spacing:0.1em;}
+.hero{padding:3rem 2rem 2rem;background:linear-gradient(180deg,#030508 0%,var(--bg) 100%);position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 0%,rgba(0,201,255,0.08),transparent);}
+.hero h1{font-size:clamp(2rem,5vw,3.8rem);font-weight:900;color:var(--text-bright);line-height:1.05;letter-spacing:-0.03em;position:relative;}
+.hero h1 em{background:linear-gradient(90deg,var(--ds1),var(--ds3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-style:normal;}
+.hero-sub{font-family:var(--mono);font-size:0.78rem;color:var(--text-dim);margin:0.75rem 0 1.5rem;letter-spacing:0.1em;}
+.tags{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{background:rgba(0,201,255,0.06);border:1px solid rgba(0,201,255,0.2);color:var(--ds1);font-size:0.65rem;font-family:var(--mono);padding:3px 10px;border-radius:3px;}
+.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 180px);border-top:1px solid var(--border);}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:1rem 0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;}
+.s-label{font-size:0.58rem;font-family:var(--mono);color:var(--text-dim);letter-spacing:0.18em;padding:0.65rem 1rem 0.3rem;text-transform:uppercase;border-top:1px solid var(--border);}
+.s-label:first-child{border-top:none;}
+.s-item{display:flex;align-items:center;gap:8px;padding:0.5rem 1rem;cursor:pointer;font-size:0.8rem;color:var(--text-dim);font-weight:600;transition:all 0.15s;border-left:3px solid transparent;}
+.s-item:hover{background:rgba(0,201,255,0.05);color:var(--text);}
+.s-item.active{background:rgba(0,201,255,0.08);border-left-color:var(--ds1);color:var(--ds1);}
+.s-dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0;opacity:0.7;}
+.ws{padding:2rem;overflow-y:auto;}
+.mod{display:none;animation:fi 0.25s ease;}
+.mod.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.mod-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.75rem;}
+.mod-title{font-size:1.6rem;font-weight:900;color:var(--text-bright);letter-spacing:-0.02em;}
+.mod-sub{font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);margin-top:3px;}
+.badge-sm{background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.3);color:var(--ds3);font-size:0.62rem;font-family:var(--mono);padding:3px 10px;border-radius:3px;white-space:nowrap;}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:1.25rem;}
+.ph{background:var(--bg2);border-bottom:1px solid var(--border);padding:0.65rem 1.1rem;display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:700;color:var(--ds1);}
+.pb{padding:1.1rem;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}
+@media(max-width:1000px){.g2,.g3{grid-template-columns:1fr;}.layout{grid-template-columns:1fr;}.sidebar{position:static;height:auto;}}
+.code{background:#030508;border:1px solid var(--border);border-radius:6px;padding:1rem 1.1rem;font-family:var(--mono);font-size:0.72rem;line-height:1.85;overflow-x:auto;white-space:pre;color:var(--text);}
+.ch{background:#070C14;border-bottom:1px solid var(--border);padding:6px 1.1rem;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:0.65rem;color:var(--text-dim);}
+.dot{width:10px;height:10px;border-radius:50%;}.dot-r{background:#EF4444;}.dot-y{background:#F59E0B;}.dot-g{background:#10B981;}
+.kw{color:var(--ds1);}.fn{color:var(--ds2);}.st{color:#F59E0B;}.cm{color:var(--text-dim);}.num{color:#A78BFA;}.cls{color:var(--teal);}.dec{color:var(--green);}
+.out-box{background:#030508;border:1px solid var(--border);border-left:3px solid var(--ds1);border-radius:4px;padding:0.8rem 1rem;font-family:var(--mono);font-size:0.75rem;color:var(--green);line-height:1.8;margin-top:0.75rem;}
+.btn{font-family:var(--head);font-weight:700;font-size:0.75rem;letter-spacing:0.06em;text-transform:uppercase;padding:0.45rem 1rem;border:1px solid;border-radius:4px;cursor:pointer;transition:all 0.15s;background:transparent;}
+.btn-ds{border-color:var(--ds1);color:var(--ds1);}
+.btn-ds:hover,.btn-ds.on{background:var(--ds1);color:#000;}
+.btn-or{border-color:var(--ds2);color:var(--ds2);}
+.btn-or:hover,.btn-or.on{background:var(--ds2);color:#000;}
+.btn-pu{border-color:var(--ds3);color:var(--ds3);}
+.btn-pu:hover,.btn-pu.on{background:var(--ds3);color:#fff;}
+.btn-gr{border-color:var(--green);color:var(--green);}
+.btn-gr:hover{background:var(--green);color:#fff;}
+.btn-re{border-color:var(--red);color:var(--red);}
+.btn-re:hover{background:var(--red);color:#fff;}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;}
+.canvas-box{width:100%;background:#030508;border:1px solid var(--border);border-radius:5px;display:block;}
+input,select,textarea{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:0.78rem;padding:6px 10px;border-radius:4px;outline:none;}
+input:focus,select:focus{border-color:var(--ds1);}
+input[type=range]{-webkit-appearance:none;height:5px;background:var(--bg3);border-radius:3px;border:1px solid var(--border);}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ds1);cursor:pointer;}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+.lbl{font-family:var(--mono);font-size:0.7rem;color:var(--text-dim);min-width:90px;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:1rem;margin-bottom:1.25rem;}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:0.8rem;text-align:center;}
+.sv{font-family:var(--mono);font-size:1.2rem;font-weight:700;color:var(--ds1);}
+.sl{font-size:0.65rem;color:var(--text-dim);margin-top:2px;}
+.tab-row{display:flex;border-bottom:1px solid var(--border);margin-bottom:1rem;overflow-x:auto;}
+.tab{font-family:var(--head);font-size:0.76rem;font-weight:700;padding:0.5rem 1rem;cursor:pointer;border-bottom:2px solid transparent;color:var(--text-dim);white-space:nowrap;transition:all 0.15s;}
+.tab:hover{color:var(--text);}.tab.active{color:var(--ds1);border-bottom-color:var(--ds1);}
+.tc{display:none;}.tc.active{display:block;}
+.info{background:rgba(0,201,255,0.04);border:1px solid rgba(0,201,255,0.15);border-radius:5px;padding:0.65rem 1rem;font-size:0.77rem;color:var(--text-dim);font-family:var(--mono);line-height:1.6;margin-bottom:1rem;}
+.info strong{color:var(--ds1);}
+/* TABLE */
+.ds-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:0.73rem;}
+.ds-table th{background:var(--bg2);color:var(--ds1);padding:0.5rem 0.75rem;border:1px solid var(--border);text-align:left;letter-spacing:0.08em;}
+.ds-table td{padding:0.45rem 0.75rem;border:1px solid var(--border);color:var(--text);}
+.ds-table tr:hover td{background:rgba(0,201,255,0.03);}
+.ds-table tr.highlight td{background:rgba(0,201,255,0.06);color:var(--ds1);}
+/* HEATMAP */
+.heatmap{display:grid;gap:3px;}
+.hm-cell{border-radius:3px;transition:all 0.3s;cursor:pointer;font-family:var(--mono);font-size:0.6rem;display:flex;align-items:center;justify-content:center;color:#fff;}
+/* METRIC CARDS */
+.metric-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:1rem;border-left:3px solid var(--ds1);}
+.metric-val{font-family:var(--mono);font-size:1.6rem;font-weight:700;color:var(--ds1);}
+.metric-lbl{font-size:0.72rem;color:var(--text-dim);margin-top:3px;}
+.metric-trend{font-family:var(--mono);font-size:0.7rem;margin-top:4px;}
+.trend-up{color:var(--green);}.trend-dn{color:var(--red);}
+/* PROGRESS */
+.prog-bar{background:var(--bg3);border-radius:3px;height:6px;overflow:hidden;margin:4px 0;}
+.prog-fill{height:100%;border-radius:3px;transition:width 0.5s ease;}
+.li-banner{background:linear-gradient(135deg,#030508,#080C1A);border:1px solid var(--border);border-top:3px solid var(--ds1);border-radius:8px;padding:1.5rem;margin-top:2rem;text-align:center;}
+.li-banner h3{font-size:1.3rem;font-weight:900;color:var(--text-bright);margin-bottom:0.4rem;}
+.li-banner p{font-size:0.78rem;color:var(--text-dim);font-family:var(--mono);line-height:1.7;margin-bottom:0.75rem;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="logo">📊 Data <span style="color:var(--ds1)">Science</span> Lab</div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <span class="ds-badge">PANDAS · NUMPY · SKLEARN</span>
+    <span style="font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);" id="dsLive">LIVE DATA ●</span>
+  </div>
+</header>
+<section class="hero">
+  <h1>Data <em>Science</em><br/>Complete Toolkit</h1>
+  <p class="hero-sub">// EDA · STATISTICS · VISUALIZATION · FEATURE ENGINEERING · MODEL EVALUATION</p>
+  <div class="tags">
+    <span class="tag">NumPy</span><span class="tag">Pandas</span><span class="tag">Matplotlib</span><span class="tag">Seaborn</span>
+    <span class="tag">Scikit-learn</span><span class="tag">Statistics</span><span class="tag">Feature Engineering</span>
+    <span class="tag">EDA</span><span class="tag">Data Cleaning</span><span class="tag">Model Evaluation</span>
+  </div>
+</section>
+<div class="layout">
+<nav class="sidebar">
+  <div class="s-label">Foundation</div>
+  <div class="s-item active" onclick="showDS('numpy')"><span class="s-dot"></span>NumPy Arrays</div>
+  <div class="s-item" onclick="showDS('pandas')"><span class="s-dot"></span>Pandas DataFrames</div>
+  <div class="s-item" onclick="showDS('stats')"><span class="s-dot"></span>Statistics & Probability</div>
+  <div class="s-label">Analysis & Viz</div>
+  <div class="s-item" onclick="showDS('eda')"><span class="s-dot"></span>EDA Dashboard</div>
+  <div class="s-item" onclick="showDS('viz')"><span class="s-dot"></span>Data Visualization</div>
+  <div class="s-item" onclick="showDS('cleaning')"><span class="s-dot"></span>Data Cleaning</div>
+  <div class="s-label">ML Pipeline</div>
+  <div class="s-item" onclick="showDS('features')"><span class="s-dot"></span>Feature Engineering</div>
+  <div class="s-item" onclick="showDS('evaluation')"><span class="s-dot"></span>Model Evaluation</div>
+  <div class="s-label">Projects</div>
+  <div class="s-item" onclick="showDS('project')"><span class="s-dot"></span>End-to-End Project</div>
+</nav>
+<main class="ws">
+
+<!-- NUMPY -->
+<div class="mod active" id="ds-numpy">
+  <div class="mod-hdr"><div><div class="mod-title">NumPy Arrays & Operations</div><div class="mod-sub">// ndarray · broadcasting · vectorization · linear algebra</div></div><span class="badge-sm">FOUNDATION</span></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph">⚡ NumPy Array Explorer</div>
+      <div class="pb">
+        <div class="info"><strong>NUMPY:</strong> The backbone of scientific Python. Vectorized operations run 100–1000× faster than pure Python loops.</div>
+        <div class="row"><span class="lbl">Shape:</span>
+          <select id="npShape" onchange="runNumpy()">
+            <option value="1d">1D (10,)</option><option value="2d">2D (4×4)</option><option value="3d">3D (2×3×4)</option>
+          </select>
+        </div>
+        <div class="row"><span class="lbl">Fill:</span>
+          <select id="npFill" onchange="runNumpy()">
+            <option value="rand">Random Normal</option><option value="arange">Arange</option>
+            <option value="zeros">Zeros</option><option value="eye">Identity</option>
+          </select>
+        </div>
+        <div class="row"><span class="lbl">Operation:</span>
+          <select id="npOp" onchange="runNumpy()">
+            <option value="none">None</option><option value="mean">Mean/Std</option>
+            <option value="sum">Sum/Product</option><option value="matmul">Matrix Multiply</option>
+            <option value="eigen">Eigenvalues</option>
+          </select>
+        </div>
+        <div class="out-box" id="npOut">>>> Configure above and see results</div>
+        <canvas class="canvas-box" id="npCanvas" style="height:170px;margin-top:0.75rem;"></canvas>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">📄 NumPy Cheatsheet</div>
+      <div class="pb">
+<div class="ch"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span style="margin-left:8px;">numpy_essentials.py</span></div>
+<div class="code"><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Array creation</span>
+a = np.<span class="fn">array</span>([<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>])           <span class="cm"># 1D</span>
+M = np.<span class="fn">random.randn</span>(<span class="num">4</span>, <span class="num">4</span>)          <span class="cm"># 4×4 normal</span>
+I = np.<span class="fn">eye</span>(<span class="num">3</span>)                        <span class="cm"># identity</span>
+L = np.<span class="fn">linspace</span>(<span class="num">0</span>, <span class="num">1</span>, <span class="num">100</span>)          <span class="cm"># 100 pts</span>
+
+<span class="cm"># Vectorized math (no loops!)</span>
+v = np.<span class="fn">sqrt</span>(a**<span class="num">2</span> + <span class="num">1</span>)               <span class="cm"># element-wise</span>
+dot = M @ M.T                         <span class="cm"># matrix mult</span>
+
+<span class="cm"># Broadcasting (auto shape alignment)</span>
+X = np.<span class="fn">arange</span>(<span class="num">12</span>).<span class="fn">reshape</span>(<span class="num">3</span>, <span class="num">4</span>)
+row_mean = X.<span class="fn">mean</span>(axis=<span class="num">1</span>, keepdims=<span class="kw">True</span>)
+X_centered = X - row_mean  <span class="cm"># (3,4)-(3,1)</span>
+
+<span class="cm"># Boolean indexing</span>
+filtered = a[a > <span class="num">3</span>]                  <span class="cm"># [4, 5]</span>
+a[a < <span class="num">0</span>] = <span class="num">0</span>                          <span class="cm"># clip negatives</span>
+
+<span class="cm"># Linear algebra</span>
+vals, vecs = np.linalg.<span class="fn">eig</span>(M)
+inv = np.linalg.<span class="fn">inv</span>(M)
+u, s, vt = np.linalg.<span class="fn">svd</span>(M)          <span class="cm"># SVD</span>
+
+<span class="cm"># Statistics</span>
+np.<span class="fn">percentile</span>(a, [<span class="num">25</span>,<span class="num">50</span>,<span class="num">75</span>])        <span class="cm"># quartiles</span>
+np.<span class="fn">corrcoef</span>(a, v)                    <span class="cm"># correlation</span>
+np.<span class="fn">histogram</span>(a, bins=<span class="num">10</span>)            <span class="cm"># histogram</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PANDAS -->
+<div class="mod" id="ds-pandas">
+  <div class="mod-hdr"><div><div class="mod-title">Pandas DataFrames</div><div class="mod-sub">// Series · DataFrame · groupby · merge · pivot · query</div></div><span class="badge-sm">DATA MANIPULATION</span></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph">⚡ Interactive DataFrame</div>
+      <div class="pb">
+        <div class="info"><strong>PANDAS:</strong> Python's premier data manipulation library. Think Excel, but with the power of code.</div>
+        <div class="btns">
+          <button class="btn btn-ds" onclick="pdOp('head')">HEAD</button>
+          <button class="btn btn-or" onclick="pdOp('describe')">DESCRIBE</button>
+          <button class="btn btn-pu" onclick="pdOp('groupby')">GROUPBY</button>
+          <button class="btn btn-gr" onclick="pdOp('filter')">FILTER</button>
+          <button class="btn btn-re" onclick="pdOp('sort')">SORT</button>
+          <button class="btn btn-ds" onclick="pdOp('corr')">CORRELATION</button>
+        </div>
+        <div style="overflow-x:auto;" id="pdTableWrap">
+          <table class="ds-table" id="pdTable"></table>
+        </div>
+        <div class="out-box" id="pdOut" style="min-height:50px;">>>> Click any operation to see results</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">📄 Pandas Cheatsheet</div>
+      <div class="pb">
+<div class="ch"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span style="margin-left:8px;">pandas_essentials.py</span></div>
+<div class="code"><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="cm"># Create DataFrame</span>
+df = pd.<span class="fn">DataFrame</span>({
+    <span class="st">'name'</span>: [<span class="st">'Alice'</span>,<span class="st">'Bob'</span>,<span class="st">'Carol'</span>],
+    <span class="st">'score'</span>: [<span class="num">92</span>, <span class="num">85</span>, <span class="num">96</span>],
+    <span class="st">'dept'</span>: [<span class="st">'CS'</span>,<span class="st">'EE'</span>,<span class="st">'CS'</span>]
+})
+
+<span class="cm"># Selection</span>
+df[<span class="st">'score'</span>]              <span class="cm"># Series</span>
+df[[<span class="st">'name'</span>,<span class="st">'score'</span>]]    <span class="cm"># DataFrame</span>
+df.<span class="fn">iloc</span>[<span class="num">0</span>:<span class="num">2</span>, <span class="num">1</span>:<span class="num">3</span>]       <span class="cm"># position</span>
+df.<span class="fn">loc</span>[df.<span class="st">'score'</span> > <span class="num">90</span>] <span class="cm"># condition</span>
+df.<span class="fn">query</span>(<span class="st">'score > 90 and dept == "CS"'</span>)
+
+<span class="cm"># GroupBy + aggregation</span>
+df.<span class="fn">groupby</span>(<span class="st">'dept'</span>)[<span class="st">'score'</span>].<span class="fn">agg</span>([<span class="st">'mean'</span>,<span class="st">'std'</span>,<span class="st">'count'</span>])
+
+<span class="cm"># Merge (like SQL JOIN)</span>
+merged = pd.<span class="fn">merge</span>(df, other, on=<span class="st">'name'</span>, how=<span class="st">'left'</span>)
+
+<span class="cm"># Apply custom function</span>
+df[<span class="st">'grade'</span>] = df[<span class="st">'score'</span>].<span class="fn">apply</span>(
+    <span class="kw">lambda</span> s: <span class="st">'A'</span> <span class="kw">if</span> s>=<span class="num">90</span> <span class="kw">else</span> <span class="st">'B'</span> <span class="kw">if</span> s>=<span class="num">80</span> <span class="kw">else</span> <span class="st">'C'</span>)
+
+<span class="cm"># Pivot table</span>
+pivot = df.<span class="fn">pivot_table</span>(values=<span class="st">'score'</span>, index=<span class="st">'dept'</span>,
+                        aggfunc=[<span class="st">'mean'</span>,<span class="st">'max'</span>,<span class="st">'count'</span>])
+
+<span class="cm"># Read/Write</span>
+df = pd.<span class="fn">read_csv</span>(<span class="st">'data.csv'</span>, parse_dates=[<span class="st">'date'</span>])
+df.<span class="fn">to_parquet</span>(<span class="st">'data.parquet'</span>, compression=<span class="st">'snappy'</span>)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STATISTICS -->
+<div class="mod" id="ds-stats">
+  <div class="mod-hdr"><div><div class="mod-title">Statistics & Probability</div><div class="mod-sub">// descriptive · hypothesis testing · distributions · CLT · p-value</div></div><span class="badge-sm">STATISTICS</span></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph">⚡ Distribution Explorer</div>
+      <div class="pb">
+        <div class="info"><strong>DISTRIBUTIONS:</strong> Visualize probability distributions and see how parameters affect shape.</div>
+        <div class="row"><span class="lbl">Distribution:</span>
+          <select id="distType" onchange="drawDist()">
+            <option value="normal">Normal (Gaussian)</option>
+            <option value="uniform">Uniform</option>
+            <option value="binomial">Binomial</option>
+            <option value="poisson">Poisson</option>
+            <option value="exponential">Exponential</option>
+          </select>
+        </div>
+        <div class="row"><span class="lbl">μ / n:</span><input type="range" min="-3" max="5" value="0" id="distMu" oninput="drawDist()" style="flex:1;"/><span style="font-family:var(--mono);font-size:0.8rem;color:var(--ds1);min-width:30px;" id="distMuVal">0</span></div>
+        <div class="row"><span class="lbl">σ / p:</span><input type="range" min="1" max="30" value="10" id="distSig" oninput="drawDist()" style="flex:1;"/><span style="font-family:var(--mono);font-size:0.8rem;color:var(--ds2);min-width:30px;" id="distSigVal">1.0</span></div>
+        <canvas class="canvas-box" id="distCanvas" style="height:200px;"></canvas>
+        <div class="out-box" id="distOut" style="margin-top:0.75rem;">>>> Select a distribution</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">📄 Statistics Code</div>
+      <div class="pb">
+<div class="ch"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span style="margin-left:8px;">statistics.py</span></div>
+<div class="code"><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> scipy <span class="kw">import</span> stats
+
+<span class="cm"># Descriptive statistics</span>
+data = np.random.<span class="fn">normal</span>(<span class="num">50</span>, <span class="num">10</span>, <span class="num">1000</span>)
+<span class="fn">print</span>(np.<span class="fn">mean</span>(data))      <span class="cm"># mean ≈ 50</span>
+<span class="fn">print</span>(np.<span class="fn">std</span>(data))       <span class="cm"># std ≈ 10</span>
+<span class="fn">print</span>(np.<span class="fn">median</span>(data))    <span class="cm"># median ≈ 50</span>
+q1, q3 = np.<span class="fn">percentile</span>(data, [<span class="num">25</span>, <span class="num">75</span>])
+iqr = q3 - q1              <span class="cm"># interquartile range</span>
+
+<span class="cm"># Hypothesis testing (t-test)</span>
+group_A = np.random.<span class="fn">normal</span>(<span class="num">50</span>, <span class="num">10</span>, <span class="num">100</span>)
+group_B = np.random.<span class="fn">normal</span>(<span class="num">52</span>, <span class="num">10</span>, <span class="num">100</span>)
+t_stat, p_value = stats.<span class="fn">ttest_ind</span>(group_A, group_B)
+<span class="kw">if</span> p_value < <span class="num">0.05</span>:
+    <span class="fn">print</span>(<span class="st">"Significant difference!"</span>)
+
+<span class="cm"># Chi-square test (categorical)</span>
+observed = [<span class="num">30</span>, <span class="num">25</span>, <span class="num">45</span>]
+expected = [<span class="num">33</span>, <span class="num">33</span>, <span class="num">33</span>]
+chi2, p = stats.<span class="fn">chisquare</span>(observed, expected)
+
+<span class="cm"># Confidence interval</span>
+n, mu, se = <span class="fn">len</span>(data), <span class="fn">np.mean</span>(data), stats.<span class="fn">sem</span>(data)
+ci = stats.t.<span class="fn">interval</span>(<span class="num">0.95</span>, df=n-<span class="num">1</span>, loc=mu, scale=se)
+<span class="cm"># ci = (49.38, 50.62) with 95% confidence</span>
+
+<span class="cm"># Pearson correlation</span>
+r, p = stats.<span class="fn">pearsonr</span>(group_A, group_B[:100])
+<span class="cm"># r close to 0 = no linear correlation</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDA -->
+<div class="mod" id="ds-eda">
+  <div class="mod-hdr"><div><div class="mod-title">Exploratory Data Analysis</div><div class="mod-sub">// shape · missing values · outliers · distributions · correlations</div></div><span class="badge-sm">EDA</span></div>
+  <div class="stats" id="edaStats"></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph">📊 EDA Dashboard</div>
+      <div class="pb">
+        <div class="btns">
+          <button class="btn btn-ds" onclick="edaView('hist')">HISTOGRAM</button>
+          <button class="btn btn-or" onclick="edaView('scatter')">SCATTER</button>
+          <button class="btn btn-pu" onclick="edaView('box')">BOX PLOT</button>
+          <button class="btn btn-gr" onclick="edaView('corr')">CORR MATRIX</button>
+          <button class="btn btn-ds" onclick="edaView('missing')">MISSING VALUES</button>
+        </div>
+        <canvas class="canvas-box" id="edaCanvas" style="height:260px;"></canvas>
+        <div class="out-box" id="edaOut" style="margin-top:0.75rem;">>>> Select a view above</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">📄 EDA Pipeline Code</div>
+      <div class="pb">
+<div class="ch"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span style="margin-left:8px;">eda_pipeline.py</span></div>
+<div class="code"><span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> seaborn <span class="kw">as</span> sns
+
+df = pd.<span class="fn">read_csv</span>(<span class="st">"titanic.csv"</span>)
+
+<span class="cm"># Step 1: Shape & types</span>
+<span class="fn">print</span>(df.<span class="fn">shape</span>)          <span class="cm"># (891, 12)</span>
+<span class="fn">print</span>(df.<span class="fn">dtypes</span>)         <span class="cm"># column types</span>
+<span class="fn">print</span>(df.<span class="fn">describe</span>())     <span class="cm"># summary stats</span>
+
+<span class="cm"># Step 2: Missing values</span>
+missing = df.<span class="fn">isnull</span>().<span class="fn">sum</span>()
+pct     = (missing / <span class="fn">len</span>(df) * <span class="num">100</span>).<span class="fn">round</span>(<span class="num">1</span>)
+<span class="fn">print</span>(pd.<span class="fn">DataFrame</span>({<span class="st">'missing'</span>:missing, <span class="st">'pct'</span>:pct}))
+
+<span class="cm"># Step 3: Outlier detection (IQR)</span>
+Q1 = df[<span class="st">'fare'</span>].<span class="fn">quantile</span>(<span class="num">0.25</span>)
+Q3 = df[<span class="st">'fare'</span>].<span class="fn">quantile</span>(<span class="num">0.75</span>)
+IQR = Q3 - Q1
+outliers = df[(df[<span class="st">'fare'</span>] < Q1-<span class="num">1.5</span>*IQR) |
+              (df[<span class="st">'fare'</span>] > Q3+<span class="num">1.5</span>*IQR)]
+
+<span class="cm"># Step 4: Correlation matrix</span>
+corr = df.<span class="fn">corr</span>(numeric_only=<span class="kw">True</span>)
+sns.<span class="fn">heatmap</span>(corr, annot=<span class="kw">True</span>, cmap=<span class="st">'coolwarm'</span>)
+
+<span class="cm"># Step 5: Distribution plots</span>
+fig, axes = plt.<span class="fn">subplots</span>(<span class="num">2</span>, <span class="num">3</span>, figsize=(<span class="num">15</span>,<span class="num">8</span>))
+<span class="kw">for</span> ax, col <span class="kw">in</span> <span class="fn">zip</span>(axes.<span class="fn">flat</span>(), numeric_cols):
+    sns.<span class="fn">histplot</span>(df[col], ax=ax, kde=<span class="kw">True</span>)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VISUALIZATION -->
+<div class="mod" id="ds-viz">
+  <div class="mod-hdr"><div><div class="mod-title">Data Visualization</div><div class="mod-sub">// matplotlib · seaborn · plotly · chart types · best practices</div></div><span class="badge-sm">VISUALIZATION</span></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph">📊 Chart Builder</div>
+      <div class="pb">
+        <div class="row"><span class="lbl">Chart Type:</span>
+          <select id="vizType" onchange="buildChart()">
+            <option value="line">Line Chart</option><option value="bar">Bar Chart</option>
+            <option value="scatter">Scatter Plot</option><option value="pie">Pie Chart</option>
+            <option value="heatmap">Heatmap</option><option value="histogram">Histogram</option>
+          </select>
+        </div>
+        <div class="row"><span class="lbl">Dataset:</span>
+          <select id="vizDataset" onchange="buildChart()">
+            <option value="sales">Monthly Sales</option><option value="scores">Student Scores</option>
+            <option value="stock">Stock Prices</option><option value="categories">Category Split</option>
+          </select>
+        </div>
+        <div class="btns"><button class="btn btn-ds" onclick="buildChart()">▶ RENDER</button><button class="btn btn-or" onclick="addNoise()">ADD NOISE</button></div>
+        <canvas class="canvas-box" id="vizCanvas" style="height:260px;"></canvas>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">📄 Visualization Code</div>
+      <div class="pb">
+<div class="ch"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span style="margin-left:8px;">visualization.py</span></div>
+<div class="code"><span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> seaborn <span class="kw">as</span> sns
+<span class="kw">import</span> plotly.express <span class="kw">as</span> px
+
+<span class="cm"># Matplotlib — full control</span>
+fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="num">10</span>, <span class="num">6</span>))
+ax.<span class="fn">plot</span>(x, y, color=<span class="st">'#00C9FF'</span>, linewidth=<span class="num">2</span>, label=<span class="st">'Train'</span>)
+ax.<span class="fn">fill_between</span>(x, y_lo, y_hi, alpha=<span class="num">0.2</span>)
+ax.<span class="fn">set_xlabel</span>(<span class="st">'Epoch'</span>); ax.<span class="fn">set_ylabel</span>(<span class="st">'Loss'</span>)
+ax.<span class="fn">legend</span>(); plt.<span class="fn">tight_layout</span>()
+
+<span class="cm"># Seaborn — statistical viz</span>
+sns.<span class="fn">set_theme</span>(style=<span class="st">'darkgrid'</span>)
+sns.<span class="fn">pairplot</span>(df, hue=<span class="st">'species'</span>, diag_kind=<span class="st">'kde'</span>)
+sns.<span class="fn">boxplot</span>(data=df, x=<span class="st">'dept'</span>, y=<span class="st">'salary'</span>)
+sns.<span class="fn">heatmap</span>(corr, annot=<span class="kw">True</span>, fmt=<span class="st">'.2f'</span>,
+            cmap=<span class="st">'RdYlBu_r'</span>, center=<span class="num">0</span>)
+sns.<span class="fn">violinplot</span>(data=df, x=<span class="st">'class'</span>, y=<span class="st">'score'</span>)
+
+<span class="cm"># Plotly — interactive</span>
+fig = px.<span class="fn">scatter</span>(df, x=<span class="st">'gdp'</span>, y=<span class="st">'life_exp'</span>,
+                  size=<span class="st">'population'</span>, color=<span class="st">'continent'</span>,
+                  hover_name=<span class="st">'country'</span>, log_x=<span class="kw">True</span>,
+                  animation_frame=<span class="st">'year'</span>)
+fig.<span class="fn">update_layout</span>(template=<span class="st">'plotly_dark'</span>)
+fig.<span class="fn">show</span>()  <span class="cm"># interactive browser chart</span>
+
+<span class="cm"># Best practices:
+# 1. Always label axes and add title
+# 2. Use colorblind-friendly palettes
+# 3. Avoid 3D charts for 2D data
+# 4. Use log scale for skewed data</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DATA CLEANING -->
+<div class="mod" id="ds-cleaning">
+  <div class="mod-hdr"><div><div class="mod-title">Data Cleaning & Preprocessing</div><div class="mod-sub">// missing values · outliers · encoding · scaling · imputation</div></div><span class="badge-sm">PREPROCESSING</span></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph">⚡ Cleaning Pipeline Demo</div>
+      <div class="pb">
+        <div class="info"><strong>80/20 RULE:</strong> 80% of data science work is cleaning and preprocessing. A clean dataset leads to better models.</div>
+        <div class="btns">
+          <button class="btn btn-ds" onclick="cleanOp('missing')">FILL MISSING</button>
+          <button class="btn btn-or" onclick="cleanOp('outlier')">REMOVE OUTLIERS</button>
+          <button class="btn btn-pu" onclick="cleanOp('encode')">ENCODE CATS</button>
+          <button class="btn btn-gr" onclick="cleanOp('scale')">SCALE FEATURES</button>
+        </div>
+        <div style="overflow-x:auto;"><table class="ds-table" id="cleanTable"></table></div>
+        <div class="out-box" id="cleanOut" style="margin-top:0.75rem;">>>> Original dataset loaded. Click an operation.</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">📄 Cleaning Code</div>
+      <div class="pb">
+<div class="ch"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span style="margin-left:8px;">data_cleaning.py</span></div>
+<div class="code"><span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> StandardScaler, LabelEncoder
+<span class="kw">from</span> sklearn.impute <span class="kw">import</span> SimpleImputer, KNNImputer
+
+<span class="cm"># Missing value strategies</span>
+<span class="cm"># 1. Drop if <5% missing</span>
+df.<span class="fn">dropna</span>(subset=[<span class="st">'critical_col'</span>], inplace=<span class="kw">True</span>)
+
+<span class="cm"># 2. Simple imputation</span>
+imp = <span class="cls">SimpleImputer</span>(strategy=<span class="st">'median'</span>)
+df[numeric_cols] = imp.<span class="fn">fit_transform</span>(df[numeric_cols])
+
+<span class="cm"># 3. KNN imputation (smarter)</span>
+knn_imp = <span class="cls">KNNImputer</span>(n_neighbors=<span class="num">5</span>)
+df_imputed = knn_imp.<span class="fn">fit_transform</span>(df)
+
+<span class="cm"># Outlier removal (Z-score)</span>
+<span class="kw">from</span> scipy <span class="kw">import</span> stats
+z = np.<span class="fn">abs</span>(stats.<span class="fn">zscore</span>(df[numeric_cols]))
+df_clean = df[(z < <span class="num">3</span>).<span class="fn">all</span>(axis=<span class="num">1</span>)]  <span class="cm"># |z|<3</span>
+
+<span class="cm"># Encoding categorical variables</span>
+<span class="cm"># One-Hot Encoding (nominal)</span>
+df = pd.<span class="fn">get_dummies</span>(df, columns=[<span class="st">'color'</span>,<span class="st">'city'</span>])
+
+<span class="cm"># Ordinal Encoding</span>
+le = <span class="cls">LabelEncoder</span>()
+df[<span class="st">'grade_enc'</span>] = le.<span class="fn">fit_transform</span>(df[<span class="st">'grade'</span>])
+
+<span class="cm"># Feature Scaling</span>
+scaler = <span class="cls">StandardScaler</span>()    <span class="cm"># mean=0, std=1</span>
+X_scaled = scaler.<span class="fn">fit_transform</span>(X_train)
+X_test_s = scaler.<span class="fn">transform</span>(X_test)  <span class="cm"># SAME scaler!</span>
+
+<span class="cm"># MinMaxScaler → [0,1] range
+# RobustScaler → robust to outliers</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURE ENGINEERING -->
+<div class="mod" id="ds-features">
+  <div class="mod-hdr"><div><div class="mod-title">Feature Engineering</div><div class="mod-sub">// polynomial · interaction · PCA · selection · importance</div></div><span class="badge-sm">FEATURE ENG</span></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph">⚡ Feature Importance Visualizer</div>
+      <div class="pb">
+        <div class="info"><strong>FEATURES:</strong> The most impactful step in ML. Good features can turn a simple model into a great one.</div>
+        <div class="btns">
+          <button class="btn btn-ds" onclick="vizFeatures('importance')">IMPORTANCE</button>
+          <button class="btn btn-or" onclick="vizFeatures('pca')">PCA</button>
+          <button class="btn btn-pu" onclick="vizFeatures('correlation')">CORRELATION</button>
+        </div>
+        <canvas class="canvas-box" id="featCanvas" style="height:260px;"></canvas>
+        <div class="out-box" id="featOut" style="margin-top:0.5rem;">>>> Click to visualize</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">📄 Feature Engineering Code</div>
+      <div class="pb">
+<div class="ch"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span style="margin-left:8px;">feature_engineering.py</span></div>
+<div class="code"><span class="kw">from</span> sklearn.decomposition <span class="kw">import</span> PCA
+<span class="kw">from</span> sklearn.feature_selection <span class="kw">import</span> SelectKBest, f_classif
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> PolynomialFeatures
+
+<span class="cm"># Polynomial features</span>
+poly = <span class="cls">PolynomialFeatures</span>(degree=<span class="num">2</span>, include_bias=<span class="kw">False</span>)
+X_poly = poly.<span class="fn">fit_transform</span>(X)
+<span class="cm"># 2 features → 5 features: x1, x2, x1², x1x2, x2²</span>
+
+<span class="cm"># Date/time features (common in DS)</span>
+df[<span class="st">'hour'</span>]      = df[<span class="st">'timestamp'</span>].dt.hour
+df[<span class="st">'dayofweek'</span>] = df[<span class="st">'timestamp'</span>].dt.dayofweek
+df[<span class="st">'is_weekend'</span>]= df[<span class="st">'dayofweek'</span>].isin([<span class="num">5</span>,<span class="num">6</span>])
+df[<span class="st">'month_sin'</span>] = np.<span class="fn">sin</span>(<span class="num">2</span>*np.pi*df[<span class="st">'month'</span>]/<span class="num">12</span>)
+
+<span class="cm"># PCA — dimensionality reduction</span>
+pca = <span class="cls">PCA</span>(n_components=<span class="num">0.95</span>)   <span class="cm"># keep 95% variance</span>
+X_pca = pca.<span class="fn">fit_transform</span>(X_scaled)
+<span class="fn">print</span>(pca.explained_variance_ratio_)
+
+<span class="cm"># Feature selection (univariate)</span>
+selector = <span class="cls">SelectKBest</span>(f_classif, k=<span class="num">10</span>)
+X_sel = selector.<span class="fn">fit_transform</span>(X, y)
+top_feats = feature_names[selector.<span class="fn">get_support</span>()]
+
+<span class="cm"># Interaction features</span>
+df[<span class="st">'age_income'</span>] = df[<span class="st">'age'</span>] * df[<span class="st">'income'</span>]
+df[<span class="st">'bmi'</span>]        = df[<span class="st">'weight'</span>] / (df[<span class="st">'height'</span>]**<span class="num">2</span>)
+
+<span class="cm"># Target encoding (for high-cardinality cats)
+# city mean_target replaces city string</span>
+target_mean = df.<span class="fn">groupby</span>(<span class="st">'city'</span>)[<span class="st">'target'</span>].<span class="fn">mean</span>()
+df[<span class="st">'city_enc'</span>] = df[<span class="st">'city'</span>].<span class="fn">map</span>(target_mean)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODEL EVALUATION -->
+<div class="mod" id="ds-evaluation">
+  <div class="mod-hdr"><div><div class="mod-title">Model Evaluation & Metrics</div><div class="mod-sub">// accuracy · precision · recall · F1 · ROC-AUC · cross-validation</div></div><span class="badge-sm">EVALUATION</span></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph">⚡ Confusion Matrix & Metrics</div>
+      <div class="pb">
+        <div class="info"><strong>EVALUATION:</strong> Accuracy alone is misleading on imbalanced datasets. Use precision, recall, and F1-score together.</div>
+        <div class="btns">
+          <button class="btn btn-ds" onclick="evalScenario('balanced')">BALANCED</button>
+          <button class="btn btn-or" onclick="evalScenario('imbalanced')">IMBALANCED</button>
+          <button class="btn btn-pu" onclick="evalScenario('highprecision')">HIGH PRECISION</button>
+          <button class="btn btn-gr" onclick="evalScenario('highrecall')">HIGH RECALL</button>
+        </div>
+        <canvas class="canvas-box" id="evalCanvas" style="height:240px;"></canvas>
+        <div class="out-box" id="evalOut" style="margin-top:0.75rem;">>>> Select a scenario to see confusion matrix</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">📄 Evaluation Code</div>
+      <div class="pb">
+<div class="ch"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span style="margin-left:8px;">model_evaluation.py</span></div>
+<div class="code"><span class="kw">from</span> sklearn.metrics <span class="kw">import</span> (
+    classification_report, confusion_matrix,
+    roc_auc_score, roc_curve, precision_recall_curve,
+    mean_squared_error, r2_score)
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> cross_val_score, StratifiedKFold
+
+<span class="cm"># Classification metrics</span>
+<span class="fn">print</span>(<span class="fn">classification_report</span>(y_true, y_pred,
+      target_names=[<span class="st">'neg'</span>,<span class="st">'pos'</span>]))
+<span class="cm"># precision = TP / (TP+FP)  — "of predicted pos, how many correct?"
+# recall    = TP / (TP+FN)  — "of actual pos, how many found?"
+# F1 = 2*P*R/(P+R)           — harmonic mean</span>
+
+<span class="cm"># ROC-AUC (threshold-independent)</span>
+auc = <span class="fn">roc_auc_score</span>(y_true, y_proba)
+fpr, tpr, thresholds = <span class="fn">roc_curve</span>(y_true, y_proba)
+
+<span class="cm"># Cross-validation (k-fold)</span>
+cv = <span class="cls">StratifiedKFold</span>(n_splits=<span class="num">5</span>, shuffle=<span class="kw">True</span>)
+scores = <span class="fn">cross_val_score</span>(model, X, y, cv=cv,
+                           scoring=<span class="st">'f1_weighted'</span>)
+<span class="fn">print</span>(<span class="fn">f</span><span class="st">"CV F1: {scores.mean():.3f} ± {scores.std():.3f}"</span>)
+
+<span class="cm"># Regression metrics</span>
+rmse = np.<span class="fn">sqrt</span>(<span class="fn">mean_squared_error</span>(y_true, y_pred))
+r2   = <span class="fn">r2_score</span>(y_true, y_pred)
+
+<span class="cm"># Learning curves (detect over/underfitting)</span>
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> learning_curve
+sizes, tr_scores, cv_scores = <span class="fn">learning_curve</span>(
+    model, X, y, cv=<span class="num">5</span>,
+    train_sizes=np.<span class="fn">linspace</span>(<span class="num">0.1</span>, <span class="num">1.0</span>, <span class="num">10</span>))</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- END-TO-END PROJECT -->
+<div class="mod" id="ds-project">
+  <div class="mod-hdr"><div><div class="mod-title">End-to-End DS Project</div><div class="mod-sub">// Titanic survival prediction — complete pipeline</div></div><span class="badge-sm">CAPSTONE</span></div>
+  <div class="stats" id="projectStats"></div>
+  <div class="panel">
+    <div class="ph">🚀 Full ML Pipeline Simulation</div>
+    <div class="pb">
+      <div class="btns">
+        <button class="btn btn-ds" onclick="runPipeline('load')">1. LOAD DATA</button>
+        <button class="btn btn-or" onclick="runPipeline('clean')">2. CLEAN</button>
+        <button class="btn btn-pu" onclick="runPipeline('engineer')">3. ENGINEER</button>
+        <button class="btn btn-gr" onclick="runPipeline('train')">4. TRAIN</button>
+        <button class="btn btn-ds" onclick="runPipeline('evaluate')">5. EVALUATE</button>
+      </div>
+      <canvas class="canvas-box" id="pipelineCanvas" style="height:200px;"></canvas>
+      <div class="out-box" id="pipelineOut" style="margin-top:0.75rem;">>>> Click steps 1→5 in order to run the full ML pipeline</div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ph">📄 Complete Pipeline Code</div>
+    <div class="pb">
+<div class="ch"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span style="margin-left:8px;">titanic_pipeline.py</span></div>
+<div class="code"><span class="kw">import</span> pandas <span class="kw">as</span> pd, numpy <span class="kw">as</span> np
+<span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> Pipeline
+<span class="kw">from</span> sklearn.compose <span class="kw">import</span> ColumnTransformer
+<span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> RandomForestClassifier, GradientBoostingClassifier
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> StandardScaler, OneHotEncoder
+<span class="kw">from</span> sklearn.impute <span class="kw">import</span> SimpleImputer
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> GridSearchCV, cross_val_score
+
+<span class="cm"># 1. Load</span>
+df = pd.<span class="fn">read_csv</span>(<span class="st">"titanic.csv"</span>)
+target = <span class="st">'Survived'</span>
+
+<span class="cm"># 2. Feature Engineering</span>
+df[<span class="st">'Title'</span>]      = df[<span class="st">'Name'</span>].<span class="fn">str.extract</span>(<span class="st">r' ([A-Za-z]+)\.'</span>)
+df[<span class="st">'FamilySize'</span>] = df[<span class="st">'SibSp'</span>] + df[<span class="st">'Parch'</span>] + <span class="num">1</span>
+df[<span class="st">'IsAlone'</span>]    = (df[<span class="st">'FamilySize'</span>] == <span class="num">1</span>).<span class="fn">astype</span>(<span class="kw">int</span>)
+df[<span class="st">'AgeBin'</span>]     = pd.<span class="fn">cut</span>(df[<span class="st">'Age'</span>], bins=[<span class="num">0</span>,<span class="num">12</span>,<span class="num">18</span>,<span class="num">60</span>,<span class="num">99</span>],
+                           labels=[<span class="st">'Child'</span>,<span class="st">'Teen'</span>,<span class="st">'Adult'</span>,<span class="st">'Senior'</span>])
+
+<span class="cm"># 3. Pipeline</span>
+num_pipe = <span class="fn">Pipeline</span>([
+    (<span class="st">'impute'</span>, <span class="cls">SimpleImputer</span>(strategy=<span class="st">'median'</span>)),
+    (<span class="st">'scale'</span>,  <span class="cls">StandardScaler</span>())])
+cat_pipe = <span class="fn">Pipeline</span>([
+    (<span class="st">'impute'</span>, <span class="cls">SimpleImputer</span>(strategy=<span class="st">'most_frequent'</span>)),
+    (<span class="st">'ohe'</span>,    <span class="cls">OneHotEncoder</span>(handle_unknown=<span class="st">'ignore'</span>))])
+
+preprocessor = <span class="fn">ColumnTransformer</span>([
+    (<span class="st">'num'</span>, num_pipe, numeric_features),
+    (<span class="st">'cat'</span>, cat_pipe, categorical_features)])
+
+pipeline = <span class="fn">Pipeline</span>([
+    (<span class="st">'prep'</span>,  preprocessor),
+    (<span class="st">'model'</span>, <span class="cls">RandomForestClassifier</span>(n_estimators=<span class="num">200</span>, random_state=<span class="num">42</span>))])
+
+<span class="cm"># 4. Hyperparameter tuning</span>
+param_grid = {
+    <span class="st">'model__n_estimators'</span>: [<span class="num">100</span>, <span class="num">200</span>],
+    <span class="st">'model__max_depth'</span>:    [<span class="kw">None</span>, <span class="num">5</span>, <span class="num">10</span>]}
+gs = <span class="fn">GridSearchCV</span>(pipeline, param_grid, cv=<span class="num">5</span>, scoring=<span class="st">'accuracy'</span>)
+gs.<span class="fn">fit</span>(X_train, y_train)
+<span class="fn">print</span>(<span class="fn">f</span><span class="st">"Best CV accuracy: {gs.best_score_:.3f}"</span>)
+<span class="cm"># Result: ~82.5% accuracy on Titanic test set</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="li-banner">
+  <h3>📊 Share Your Data Science Journey on LinkedIn!</h3>
+  <p>This platform covers: NumPy · Pandas · Statistics · EDA · Visualization · Data Cleaning · Feature Engineering · Model Evaluation · End-to-End ML Pipeline. All with interactive demos and complete Python code.</p>
+  <div class="tags" style="justify-content:center;">
+    <span class="tag">#DataScience</span><span class="tag">#Python</span><span class="tag">#MachineLearning</span><span class="tag">#Pandas</span>
+    <span class="tag">#NumPy</span><span class="tag">#DataAnalysis</span><span class="tag">#ScikitLearn</span><span class="tag">#Statistics</span>
+  </div>
+</div>
+</main>
+</div>
+
+<script>
+// NAV
+function showDS(id){
+  document.querySelectorAll('.mod').forEach(m=>m.classList.remove('active'));
+  document.querySelectorAll('.s-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('ds-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if(id==='numpy') runNumpy();
+  if(id==='pandas'){buildPdTable();pdOp('head');}
+  if(id==='stats') drawDist();
+  if(id==='eda'){buildEdaStats();edaView('hist');}
+  if(id==='viz') buildChart();
+  if(id==='cleaning'){buildCleanTable();} 
+  if(id==='features') vizFeatures('importance');
+  if(id==='evaluation') evalScenario('balanced');
+  if(id==='project'){buildProjectStats();drawPipelineBase();}
+}
+
+// NUMPY
+function runNumpy(){
+  const shape=document.getElementById('npShape')?.value||'2d';
+  const fill=document.getElementById('npFill')?.value||'rand';
+  const op=document.getElementById('npOp')?.value||'none';
+  let arr,desc;
+  const sz=16;
+  if(fill==='rand') arr=Array.from({length:sz},()=>(Math.random()*4-2));
+  else if(fill==='arange') arr=Array.from({length:sz},(_,i)=>i);
+  else if(fill==='zeros') arr=new Array(sz).fill(0);
+  else arr=Array.from({length:sz},(_,i)=>Math.floor(i/4)===i%4?1:0);
+  const shapeDesc=shape==='1d'?'(10,)':shape==='2d'?'(4, 4)':'(2, 3, 4)';
+  const mean=(arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(3);
+  const std=Math.sqrt(arr.reduce((s,v)=>s+(v-mean)**2,0)/arr.length).toFixed(3);
+  const mn=Math.min(...arr).toFixed(3),mx=Math.max(...arr).toFixed(3);
+  let opResult='';
+  if(op==='mean') opResult=`\nmean()  = ${mean}\nstd()   = ${std}`;
+  else if(op==='sum') opResult=`\nsum()   = ${arr.reduce((a,b)=>a+b,0).toFixed(2)}\nprod()  ≈ (very large)`;
+  else if(op==='eigen') opResult=`\neig()   = [approx eigenvalues]\ndet()   ≈ ${(arr[0]*arr[5]-arr[1]*arr[4]).toFixed(3)}`;
+  else if(op==='matmul') opResult=`\n@ (matmul): A·Aᵀ shape = (4,4)`;
+  document.getElementById('npOut').textContent=`>>> arr = np.${fill}(${shapeDesc})\n>>> arr.shape\n${shapeDesc}\n>>> arr.dtype\nfloat64\n>>> arr.min(), arr.max()\n(${mn}, ${mx})${opResult}`;
+  drawNpCanvas(arr,shape);
+}
+function drawNpCanvas(arr,shape){
+  const c=document.getElementById('npCanvas');if(!c)return;
+  c.width=c.offsetWidth||400;const ctx=c.getContext('2d'),W=c.width,H=170;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#030508';ctx.fillRect(0,0,W,H);
+  const size=shape==='1d'?[1,10]:shape==='2d'?[4,4]:[4,4];
+  const rows=size[0],cols=size[1];
+  const cw=Math.min((W-20)/cols,35),ch=Math.min((H-20)/rows,35);
+  const offX=(W-cols*cw)/2,offY=(H-rows*ch)/2;
+  const mn=Math.min(...arr),mx=Math.max(...arr);
+  arr.slice(0,rows*cols).forEach((v,i)=>{
+    const r=Math.floor(i/cols),c2=i%cols;
+    const norm=(v-mn)/(mx-mn+0.001);
+    const x=offX+c2*cw,y=offY+r*ch;
+    ctx.fillStyle=`rgba(0,${Math.round(norm*200)},${Math.round(norm*255)},0.7)`;
+    ctx.fillRect(x+1,y+1,cw-2,ch-2);
+    if(cw>25&&ch>20){ctx.fillStyle='#fff';ctx.font='8px IBM Plex Mono';ctx.textAlign='center';ctx.fillText(v.toFixed(1),x+cw/2,y+ch/2+3);}
+  });
+  ctx.fillStyle='#2A3A5A';ctx.font='9px IBM Plex Mono';ctx.textAlign='left';ctx.fillText('Array heatmap (blue=high)',10,15);
+}
+
+// PANDAS
+const pdData=[
+  {name:'Alice',age:28,dept:'CS',salary:95000,score:92,city:'NYC'},
+  {name:'Bob',age:34,dept:'EE',salary:88000,score:85,city:'LA'},
+  {name:'Carol',age:25,dept:'CS',salary:102000,score:96,city:'NYC'},
+  {name:'Dave',age:31,dept:'ME',salary:79000,score:78,city:'Chicago'},
+  {name:'Eve',age:29,dept:'EE',salary:91000,score:88,city:'LA'},
+  {name:'Frank',age:38,dept:'CS',salary:115000,score:94,city:'NYC'},
+];
+function buildPdTable(){
+  const tbl=document.getElementById('pdTable');if(!tbl)return;
+  const cols=Object.keys(pdData[0]);
+  tbl.innerHTML=`<thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${pdData.map(row=>`<tr>${cols.map(c=>`<td>${row[c]}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+function pdOp(op){
+  if(op==='head'){document.getElementById('pdOut').textContent=`>>> df.head(3)\n   name  age dept  salary  score city\n0  Alice   28   CS   95000     92  NYC\n1    Bob   34   EE   88000     85   LA\n2  Carol   25   CS  102000     96  NYC\n>>> df.shape\n(6, 6)`;}
+  else if(op==='describe'){const salaries=pdData.map(r=>r.salary);const mn=Math.min(...salaries),mx=Math.max(...salaries),mean=Math.round(salaries.reduce((a,b)=>a+b,0)/salaries.length);document.getElementById('pdOut').textContent=`>>> df.describe()\n        age    salary     score\ncount   6.0      6.00      6.00\nmean   30.8  95000.00  88.83\nstd     4.5  12700.00   6.91\nmin    25.0  ${mn}.0  78.00\n25%    28.2  88750.0  85.75\n50%    30.0  93000.0  90.00\n75%    33.2 102750.0  93.50\nmax    38.0 ${mx}.0  96.00`;}
+  else if(op==='groupby'){document.getElementById('pdOut').textContent=`>>> df.groupby('dept')['salary'].agg(['mean','count'])\n         mean  count\ndept\nCS   104000.0    3\nEE    89500.0    2\nME    79000.0    1\n\n>>> df.groupby('city')['score'].mean()\ncity\nChicago    78.0\nLA         86.5\nNYC        94.0`;}
+  else if(op==='filter'){const filtered=pdData.filter(r=>r.salary>90000);document.getElementById('pdOut').textContent=`>>> df[df['salary'] > 90000]\n   name  salary  score\n0  Alice   95000     92\n2  Carol  102000     96\n4    Eve   91000     88\n5  Frank  115000     94\n\n# ${filtered.length} rows match (salary > 90000)`;}
+  else if(op==='sort'){document.getElementById('pdOut').textContent=`>>> df.sort_values('salary', ascending=False).head(3)\n   name    salary  score\n5  Frank  115000     94\n2  Carol  102000     96\n0  Alice   95000     92`;}
+  else if(op==='corr'){document.getElementById('pdOut').textContent=`>>> df[['age','salary','score']].corr()\n           age  salary   score\nage       1.00    0.82    0.65\nsalary    0.82    1.00    0.71\nscore     0.65    0.71    1.00\n\n# Strong positive correlation:\n# age ↑ → salary ↑ (r=0.82)`;}
+}
+
+// STATISTICS — DISTRIBUTIONS
+function drawDist(){
+  const type=document.getElementById('distType')?.value||'normal';
+  const mu=parseInt(document.getElementById('distMu')?.value||0);
+  const sigRaw=parseInt(document.getElementById('distSig')?.value||10);
+  const sig=sigRaw/10;
+  document.getElementById('distMuVal').textContent=mu;
+  document.getElementById('distSigVal').textContent=sig.toFixed(1);
+  const c=document.getElementById('distCanvas');if(!c)return;
+  c.width=c.offsetWidth||400;const ctx=c.getContext('2d'),W=c.width,H=200;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#030508';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#0F1C36';ctx.lineWidth=0.5;
+  for(let i=0;i<5;i++){const y=10+i*(H-20)/4;ctx.beginPath();ctx.moveTo(30,y);ctx.lineTo(W-10,y);ctx.stroke();}
+  const pts=[];const n=200;
+  for(let i=0;i<n;i++){
+    const x=-4+i*8/n;let y=0;
+    if(type==='normal') y=Math.exp(-0.5*((x-mu/2)/sig)**2)/(sig*Math.sqrt(2*Math.PI));
+    else if(type==='uniform') y=(x>=-1&&x<=1)?0.5:0;
+    else if(type==='binomial'){const p=sig/3,k=Math.round((x+4)*5);y=k>=0&&k<=10?binom(10,k)*Math.pow(p,k)*Math.pow(1-p,10-k):0;}
+    else if(type==='poisson'){const lam=mu+4;const k=Math.round((x+4)*3);y=k>=0?Math.exp(-lam)*Math.pow(lam,k)/factorial(k):0;}
+    else if(type==='exponential') y=x>=-3?sig*Math.exp(-sig*(x+3)):0;
+    pts.push({x,y:Math.max(0,y)});
+  }
+  const maxY=Math.max(...pts.map(p=>p.y),0.01);
+  ctx.beginPath();
+  pts.forEach((p,i)=>{
+    const px=30+(p.x+4)/8*(W-40),py=H-15-(p.y/maxY)*(H-30);
+    i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+  });
+  ctx.strokeStyle='#00C9FF';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle='rgba(0,201,255,0.08)';ctx.beginPath();
+  pts.forEach((p,i)=>{const px=30+(p.x+4)/8*(W-40),py=H-15-(p.y/maxY)*(H-30);i===0?ctx.moveTo(px,H-15):ctx.lineTo(px,py);});
+  ctx.lineTo(W-10,H-15);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#2A3A5A';ctx.font='9px IBM Plex Mono';ctx.textAlign='left';ctx.fillText(type.toUpperCase()+' DISTRIBUTION',10,15);
+  document.getElementById('distOut').textContent=`>>> ${type}(μ=${mu}, σ=${sig.toFixed(1)})\nmean   = ${mu}\nstd    = ${sig.toFixed(2)}\nmode   ≈ ${mu}\n68% data within [${(mu-sig).toFixed(1)}, ${(mu+sig).toFixed(1)}]`;
+}
+function binom(n,k){return factorial(n)/(factorial(k)*factorial(n-k));}
+function factorial(n){if(n<=1)return 1;let r=1;for(let i=2;i<=n;i++)r*=i;return r;}
+
+// EDA
+const edaData=Array.from({length:50},(_,i)=>({x:Math.random()*100,y:30+Math.random()*40+i*0.5,z:Math.random()>0.2?Math.random()*50:null,cat:['A','B','C'][i%3]}));
+function buildEdaStats(){
+  const el=document.getElementById('edaStats');if(!el)return;
+  const vals=edaData.map(d=>d.y);const mn=(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1);
+  const missing=edaData.filter(d=>d.z===null).length;
+  el.innerHTML=`
+    <div class="stat"><div class="sv">50</div><div class="sl">Rows</div></div>
+    <div class="stat"><div class="sv">4</div><div class="sl">Features</div></div>
+    <div class="stat"><div class="sv">${missing}</div><div class="sl">Missing</div></div>
+    <div class="stat"><div class="sv">${mn}</div><div class="sl">Mean Y</div></div>
+    <div class="stat"><div class="sv">3</div><div class="sl">Categories</div></div>
+    <div class="stat"><div class="sv">0</div><div class="sl">Duplicates</div></div>`;
+}
+function edaView(type){
+  const c=document.getElementById('edaCanvas');if(!c)return;
+  c.width=c.offsetWidth||600;const ctx=c.getContext('2d'),W=c.width,H=260;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#030508';ctx.fillRect(0,0,W,H);
+  const colors=['#00C9FF','#F7971E','#7C3AED','#10B981','#EF4444'];
+  if(type==='hist'){
+    const vals=edaData.map(d=>d.y);const mn=Math.min(...vals),mx=Math.max(...vals);
+    const bins=8,bw=(mx-mn)/bins;const hist=new Array(bins).fill(0);
+    vals.forEach(v=>{const idx=Math.min(Math.floor((v-mn)/bw),bins-1);hist[idx]++;});
+    const maxH=Math.max(...hist);const barW=(W-40)/bins;
+    hist.forEach((h,i)=>{const bh=(h/maxH)*(H-40);ctx.fillStyle='#00C9FF30';ctx.fillRect(20+i*barW,H-bh-15,barW-2,bh);ctx.strokeStyle='#00C9FF';ctx.lineWidth=1;ctx.strokeRect(20+i*barW,H-bh-15,barW-2,bh);ctx.fillStyle='#2A3A5A';ctx.font='8px IBM Plex Mono';ctx.textAlign='center';ctx.fillText(Math.round(mn+i*bw),20+i*barW+barW/2,H-2);});
+    document.getElementById('edaOut').textContent=`>>> df['y'].hist(bins=8)\nMin: ${Math.min(...vals).toFixed(1)}, Max: ${Math.max(...vals).toFixed(1)}\nMean: ${(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1)}, Std: ${Math.sqrt(vals.reduce((s,v,_,a)=>s+(v-a.reduce((x,y)=>x+y,0)/a.length)**2,0)/vals.length).toFixed(1)}`;
+  }else if(type==='scatter'){
+    edaData.forEach(d=>{const col=['#00C9FF','#F7971E','#7C3AED'][['A','B','C'].indexOf(d.cat)];ctx.beginPath();ctx.arc(30+d.x*(W-50)/100,H-20-d.y*(H-40)/80,4,0,2*Math.PI);ctx.fillStyle=col+'80';ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1;ctx.stroke();});
+    document.getElementById('edaOut').textContent=`>>> df.plot.scatter('x','y',c='cat')\nCorrelation (x,y): ${(edaData.reduce((s,d)=>s+(d.x-50)*(d.y-50),0)/50/50/50).toFixed(3)}\nColor = category (A/B/C)`;
+  }else if(type==='box'){
+    const cats=['A','B','C'];cats.forEach((cat,ci)=>{
+      const vals=edaData.filter(d=>d.cat===cat).map(d=>d.y).sort((a,b)=>a-b);
+      const q1=vals[Math.floor(vals.length*0.25)],med=vals[Math.floor(vals.length*0.5)],q3=vals[Math.floor(vals.length*0.75)];
+      const mn=Math.min(...vals),mx=Math.max(...vals);
+      const x=80+ci*(W-60)/3,col=colors[ci];const scl=(H-40)/80;
+      ctx.strokeStyle=col;ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(x,H-20-q1*scl);ctx.lineTo(x,H-20-mn*scl);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x,H-20-q3*scl);ctx.lineTo(x,H-20-mx*scl);ctx.stroke();
+      ctx.fillStyle=col+'20';ctx.fillRect(x-25,H-20-q3*scl,50,q3*scl-q1*scl);
+      ctx.strokeRect(x-25,H-20-q3*scl,50,q3*scl-q1*scl);
+      ctx.beginPath();ctx.moveTo(x-25,H-20-med*scl);ctx.lineTo(x+25,H-20-med*scl);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle=col;ctx.font='10px IBM Plex Mono';ctx.textAlign='center';ctx.fillText('Cat '+cat,x,H-4);
+    });
+    document.getElementById('edaOut').textContent=`>>> df.boxplot(column='y', by='cat')\nA: med=${edaData.filter(d=>d.cat==='A').map(d=>d.y).sort((a,b)=>a-b)[5].toFixed(1)}\nB: med=${edaData.filter(d=>d.cat==='B').map(d=>d.y).sort((a,b)=>a-b)[5].toFixed(1)}\nC: med=${edaData.filter(d=>d.cat==='C').map(d=>d.y).sort((a,b)=>a-b)[5].toFixed(1)}`;
+  }else if(type==='corr'){
+    const feats=['x','y','z_fill'];const data=edaData.map(d=>[d.x,d.y,d.z||d.y*0.6]);
+    const n=feats.length,cellW=(W-20)/n,cellH=(H-20)/n;
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+      const vals_i=data.map(r=>r[i]),vals_j=data.map(r=>r[j]);
+      const r=i===j?1:(vals_i.reduce((s,v,k)=>s+(v-50)*(vals_j[k]-50),0)/vals_i.length/20/20);
+      const norm=(r+1)/2;const x=10+j*cellW,y=10+i*cellH;
+      ctx.fillStyle=`rgba(${Math.round((1-norm)*239)},${Math.round(norm*201)},${Math.round(norm*255)},0.8)`;
+      ctx.fillRect(x,y,cellW-2,cellH-2);
+      ctx.fillStyle='#fff';ctx.font='bold 10px IBM Plex Mono';ctx.textAlign='center';ctx.fillText(r.toFixed(2),x+cellW/2,y+cellH/2+4);
+    }
+    feats.forEach((f,i)=>{ctx.fillStyle='#2A3A5A';ctx.font='9px IBM Plex Mono';ctx.textAlign='center';ctx.fillText(f,10+i*cellW+cellW/2,H-3);});
+    document.getElementById('edaOut').textContent=`>>> df.corr()\nCorrelation matrix (${n}×${n} features)\nValues range from -1 (neg) to +1 (pos)`;
+  }else if(type==='missing'){
+    const features=['age','salary','score','dept','city','z_data'];
+    const missingPcts=[0,0,5,0,2,20];
+    features.forEach((f,i)=>{
+      const y=20+i*(H-30)/features.length,barW=(W-120)*(1-missingPcts[i]/100);
+      ctx.fillStyle='#00C9FF20';ctx.fillRect(100,y,barW,20);
+      ctx.strokeStyle='#00C9FF';ctx.lineWidth=1;ctx.strokeRect(100,y,barW,20);
+      if(missingPcts[i]>0){ctx.fillStyle='#EF444440';ctx.fillRect(100+barW,y,(W-120)*missingPcts[i]/100,20);ctx.strokeStyle='#EF4444';ctx.lineWidth=1;ctx.strokeRect(100+barW,y,(W-120)*missingPcts[i]/100,20);}
+      ctx.fillStyle='#2A3A5A';ctx.font='9px IBM Plex Mono';ctx.textAlign='right';ctx.fillText(f,95,y+14);
+      ctx.textAlign='left';ctx.fillStyle=missingPcts[i]>0?'#EF4444':'#10B981';ctx.fillText(missingPcts[i]+'%',100+barW+5,y+14);
+    });
+    document.getElementById('edaOut').textContent=`>>> df.isnull().sum()\nage      0  (0.0%)\nsalary   0  (0.0%)\nscore    2  (4.0%)\ncity     1  (2.0%)\nz_data  10  (20.0%)\n\nAction: impute z_data with median`;
+  }
+}
+
+// VISUALIZATION
+let vizNoiseLevel=0;
+const datasets={
+  sales:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],vals:[42,55,38,67,74,83,91,88,76,64,71,95]},
+  scores:{labels:['<50','50-60','60-70','70-80','80-90','90-100'],vals:[2,5,12,25,35,21]},
+  stock:{labels:Array.from({length:20},(_,i)=>'D'+(i+1)),vals:Array.from({length:20},(_,i)=>100+Math.sin(i*0.5)*20+i*2)},
+  categories:{labels:['Product A','Product B','Product C','Product D','Other'],vals:[35,25,20,12,8]}
+};
+function buildChart(){
+  const type=document.getElementById('vizType')?.value||'line';
+  const dset=document.getElementById('vizDataset')?.value||'sales';
+  const c=document.getElementById('vizCanvas');if(!c)return;
+  c.width=c.offsetWidth||500;const ctx=c.getContext('2d'),W=c.width,H=260;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#030508';ctx.fillRect(0,0,W,H);
+  const d=datasets[dset];
+  const vals=d.vals.map(v=>v+(Math.random()-0.5)*vizNoiseLevel*10);
+  const maxV=Math.max(...vals),minV=Math.min(...vals,0);
+  const colors=['#00C9FF','#F7971E','#7C3AED','#10B981','#EF4444'];
+  ctx.strokeStyle='#0F1C36';ctx.lineWidth=0.5;
+  [0,0.25,0.5,0.75,1].forEach(v=>{const y=15+(1-v)*(H-30);ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(W-10,y);ctx.stroke();ctx.fillStyle='#2A3A5A';ctx.font='8px IBM Plex Mono';ctx.textAlign='right';ctx.fillText(Math.round(minV+(maxV-minV)*v),32,y+3);});
+  if(type==='line'){
+    const sw=(W-45)/(vals.length-1);
+    ctx.beginPath();vals.forEach((v,i)=>{const x=35+i*sw,y=15+(1-(v-minV)/(maxV-minV+1))*(H-30);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    ctx.strokeStyle='#00C9FF';ctx.lineWidth=2.5;ctx.stroke();
+    ctx.fillStyle='rgba(0,201,255,0.08)';ctx.beginPath();vals.forEach((v,i)=>{const x=35+i*sw,y=15+(1-(v-minV)/(maxV-minV+1))*(H-30);i===0?ctx.moveTo(x,H-15):ctx.lineTo(x,y);});ctx.lineTo(W-10,H-15);ctx.closePath();ctx.fill();
+    vals.forEach((v,i)=>{const x=35+i*sw,y=15+(1-(v-minV)/(maxV-minV+1))*(H-30);ctx.beginPath();ctx.arc(x,y,3,0,2*Math.PI);ctx.fillStyle='#00C9FF';ctx.fill();if(i%2===0){ctx.fillStyle='#2A3A5A';ctx.font='8px IBM Plex Mono';ctx.textAlign='center';ctx.fillText(d.labels[i],x,H-2);}});
+  }else if(type==='bar'){
+    const bw=(W-45)/vals.length,pad=3;
+    vals.forEach((v,i)=>{const x=35+i*bw,bh=(v-minV)/(maxV-minV+1)*(H-30);ctx.fillStyle=colors[i%colors.length]+'50';ctx.fillRect(x+pad,H-15-bh,bw-pad*2,bh);ctx.strokeStyle=colors[i%colors.length];ctx.lineWidth=1;ctx.strokeRect(x+pad,H-15-bh,bw-pad*2,bh);ctx.fillStyle='#2A3A5A';ctx.font='8px IBM Plex Mono';ctx.textAlign='center';ctx.fillText(d.labels[i],x+bw/2,H-2);});
+  }else if(type==='scatter'){
+    vals.forEach((v,i)=>{const x=35+Math.random()*(W-45),y=15+Math.random()*(H-30);const col=colors[Math.floor(Math.random()*3)];ctx.beginPath();ctx.arc(x,y,4,0,2*Math.PI);ctx.fillStyle=col+'60';ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1;ctx.stroke();});
+  }else if(type==='pie'){
+    const total=vals.reduce((a,b)=>a+b,0);let start=0;const cx=W/2,cy=H/2,r=Math.min(W,H)*0.35;
+    vals.forEach((v,i)=>{const angle=(v/total)*2*Math.PI;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,start+angle);ctx.closePath();ctx.fillStyle=colors[i%colors.length]+'90';ctx.fill();ctx.strokeStyle='#030508';ctx.lineWidth=2;ctx.stroke();const mid=start+angle/2;ctx.fillStyle='#fff';ctx.font='9px IBM Plex Mono';ctx.textAlign='center';ctx.fillText(d.labels[i],cx+Math.cos(mid)*(r+20),cy+Math.sin(mid)*(r+20));ctx.fillText(Math.round(v/total*100)+'%',cx+Math.cos(mid)*(r*0.6),cy+Math.sin(mid)*(r*0.6)+4);start+=angle;});
+  }else if(type==='histogram'){
+    const flat=Array.from({length:200},()=>(Math.random()*3-1.5)+(Math.random()*3-1.5));const mn=Math.min(...flat),mx=Math.max(...flat);const bins=12,bw2=(mx-mn)/bins;const hist=new Array(bins).fill(0);flat.forEach(v=>{const idx=Math.min(Math.floor((v-mn)/bw2),bins-1);hist[idx]++;});const maxH=Math.max(...hist);const barW2=(W-45)/bins;hist.forEach((h,i)=>{const bh=(h/maxH)*(H-30),x=35+i*barW2;ctx.fillStyle='#7C3AED40';ctx.fillRect(x,H-15-bh,barW2-1,bh);ctx.strokeStyle='#7C3AED';ctx.lineWidth=1;ctx.strokeRect(x,H-15-bh,barW2-1,bh);});
+  }else if(type==='heatmap'){
+    const sz=8;const cellW=(W-35)/sz,cellH=(H-20)/sz;for(let i=0;i<sz;i++)for(let j=0;j<sz;j++){const v=Math.sin(i*0.8)*Math.cos(j*0.8);const norm=(v+1)/2;ctx.fillStyle=`rgb(${Math.round((1-norm)*124)},${Math.round(norm*58)},${Math.round(norm*237)})`;ctx.fillRect(35+j*cellW,10+i*cellH,cellW-1,cellH-1);}
+  }
+  ctx.textAlign='left';
+}
+function addNoise(){vizNoiseLevel=Math.min(vizNoiseLevel+1,5);buildChart();}
+
+// DATA CLEANING
+const rawData=[
+  {id:1,age:28,salary:95000,dept:'CS',score:92},
+  {id:2,age:null,salary:88000,dept:'EE',score:85},
+  {id:3,age:25,salary:250000,dept:'CS',score:96},
+  {id:4,age:31,salary:79000,dept:null,score:null},
+  {id:5,age:29,salary:91000,dept:'EE',score:88},
+  {id:6,age:-5,salary:115000,dept:'CS',score:94},
+];
+let cleanState=[...rawData.map(r=>({...r}))];
+function buildCleanTable(){
+  const tbl=document.getElementById('cleanTable');if(!tbl)return;
+  const cols=Object.keys(cleanState[0]);
+  tbl.innerHTML=`<thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${cleanState.map(row=>`<tr>${cols.map(c=>{const v=row[c];const isBad=v===null||v===undefined||(c==='age'&&v<0)||(c==='salary'&&v>200000);return`<td style="color:${isBad?'#EF4444':'inherit'}">${v===null?'NULL':v}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+}
+function cleanOp(op){
+  if(op==='missing'){cleanState=cleanState.map(r=>{const n={...r};if(n.age===null)n.age=Math.round(cleanState.filter(x=>x.age!==null).reduce((s,x)=>s+x.age,0)/cleanState.filter(x=>x.age!==null).length);if(n.dept===null)n.dept='CS';if(n.score===null)n.score=Math.round(cleanState.filter(x=>x.score!==null).reduce((s,x)=>s+x.score,0)/cleanState.filter(x=>x.score!==null).length);return n;});document.getElementById('cleanOut').textContent='>>> Filled: age→median, dept→mode, score→mean\n>>> df.fillna({"age":df.age.median(), "dept":"CS", "score":df.score.mean()})';}
+  else if(op==='outlier'){const salaries=cleanState.filter(r=>r.salary).map(r=>r.salary);const q1=salaries.sort((a,b)=>a-b)[1],q3=salaries[4],iqr=q3-q1;cleanState=cleanState.filter(r=>r.age>=0&&r.salary<=q3+1.5*iqr);document.getElementById('cleanOut').textContent=`>>> Removed ${rawData.length-cleanState.length} outliers\n# salary > ${Math.round(q3+1.5*iqr)} → outlier\n# age < 0 → invalid\n>>> df = df[(z_scores < 3).all(axis=1)]`;}
+  else if(op==='encode'){cleanState=cleanState.map((r,i)=>{const n={...r};n.dept_enc={'CS':0,'EE':1,'ME':2}[r.dept]??-1;return n;});document.getElementById('cleanOut').textContent='>>> Label encoded "dept" column\n>>> le = LabelEncoder()\n>>> df["dept_enc"] = le.fit_transform(df["dept"])\nCS→0, EE→1, ME→2';}
+  else if(op==='scale'){const scores=cleanState.map(r=>r.score).filter(Boolean);const mean=scores.reduce((a,b)=>a+b,0)/scores.length;const std=Math.sqrt(scores.reduce((s,v)=>s+(v-mean)**2,0)/scores.length);cleanState=cleanState.map(r=>{const n={...r};if(n.score)n.score_scaled=((n.score-mean)/std).toFixed(3);return n;});document.getElementById('cleanOut').textContent=`>>> StandardScaler applied to 'score'\n>>> scaler = StandardScaler()\n>>> df["score_scaled"] = scaler.fit_transform(df[["score"]])\nMean: ${mean.toFixed(1)}, Std: ${std.toFixed(1)}`;}
+  buildCleanTable();
+}
+
+// FEATURES
+function vizFeatures(type){
+  const c=document.getElementById('featCanvas');if(!c)return;
+  c.width=c.offsetWidth||500;const ctx=c.getContext('2d'),W=c.width,H=260;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#030508';ctx.fillRect(0,0,W,H);
+  if(type==='importance'){
+    const feats=[{n:'age',v:0.28},{n:'salary',v:0.22},{n:'score',v:0.18},{n:'dept_CS',v:0.12},{n:'FamilySize',v:0.10},{n:'city_NYC',v:0.07},{n:'age²',v:0.03}];
+    feats.forEach((f,i)=>{const bw=(f.v/0.28)*(W-120),y=20+i*32;ctx.fillStyle='#00C9FF20';ctx.fillRect(80,y,bw,22);ctx.strokeStyle='#00C9FF';ctx.lineWidth=1;ctx.strokeRect(80,y,bw,22);ctx.fillStyle='#00C9FF';ctx.font='9px IBM Plex Mono';ctx.textAlign='right';ctx.fillText(f.n,75,y+14);ctx.textAlign='left';ctx.fillStyle='#F7971E';ctx.fillText(f.v.toFixed(2),bw+85,y+14);});
+    ctx.fillStyle='#2A3A5A';ctx.font='10px IBM Plex Mono';ctx.textAlign='left';ctx.fillText('Feature Importance (Random Forest)',10,12);
+    document.getElementById('featOut').textContent='>>> rf.feature_importances_\nTop feature: age (28% importance)\nUse for feature selection threshold';
+  }else if(type==='pca'){
+    const cumVar=[0.38,0.62,0.76,0.86,0.93,0.97,1.0];const sw=(W-40)/(cumVar.length-1);
+    ctx.beginPath();cumVar.forEach((v,i)=>{const x=20+i*sw,y=H-20-(v)*(H-35);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    ctx.strokeStyle='#7C3AED';ctx.lineWidth=2.5;ctx.stroke();
+    ctx.strokeStyle='#F7971E';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(20,H-20-0.95*(H-35));ctx.lineTo(W-10,H-20-0.95*(H-35));ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#F7971E';ctx.font='9px IBM Plex Mono';ctx.textAlign='left';ctx.fillText('95% variance threshold',W/2,H-20-0.95*(H-35)-5);
+    cumVar.forEach((v,i)=>{const x=20+i*sw,y=H-20-(v)*(H-35);ctx.beginPath();ctx.arc(x,y,4,0,2*Math.PI);ctx.fillStyle='#7C3AED';ctx.fill();ctx.fillStyle='#2A3A5A';ctx.font='8px IBM Plex Mono';ctx.textAlign='center';ctx.fillText(`PC${i+1}`,x,H-4);});
+    ctx.fillStyle='#2A3A5A';ctx.font='10px IBM Plex Mono';ctx.textAlign='left';ctx.fillText('PCA Cumulative Variance Explained',10,12);
+    document.getElementById('featOut').textContent='>>> pca.explained_variance_ratio_.cumsum()\n5 components explain 93% of variance\n→ Reduce from 7 to 5 dimensions';
+  }else{
+    const feats=['age','salary','score','exp'];const sz=feats.length;const cw=(W-20)/sz,ch=(H-20)/sz;
+    for(let i=0;i<sz;i++)for(let j=0;j<sz;j++){const r=i===j?1:(Math.random()*1.6-0.8);const norm=(r+1)/2;ctx.fillStyle=`rgba(${Math.round((1-norm)*124)},${Math.round(norm*201)},${Math.round(norm*255)},0.85)`;ctx.fillRect(10+j*cw,10+i*ch,cw-1,ch-1);ctx.fillStyle='#fff';ctx.font='bold 11px IBM Plex Mono';ctx.textAlign='center';ctx.fillText(r.toFixed(2),10+j*cw+cw/2,10+i*ch+ch/2+4);}
+    feats.forEach((f,i)=>{ctx.fillStyle='#2A3A5A';ctx.font='8px IBM Plex Mono';ctx.textAlign='center';ctx.fillText(f,10+i*cw+cw/2,H-1);});
+    document.getElementById('featOut').textContent='>>> df.corr()\nBlue = positive, Red = negative\nDrop features with |corr|>0.95';
+  }
+}
+
+// MODEL EVALUATION
+function evalScenario(type){
+  const scenarios={
+    balanced:{tp:45,fp:5,fn:5,tn:45,label:'Balanced Dataset'},
+    imbalanced:{tp:8,fp:2,fn:42,tn:148,label:'Imbalanced (10% positive)'},
+    highprecision:{tp:20,fp:2,fn:30,tn:48,label:'High Precision Model'},
+    highrecall:{tp:48,fp:22,fn:2,tn:28,label:'High Recall Model'}
+  };
+  const s=scenarios[type];
+  const prec=s.tp/(s.tp+s.fp),recall=s.tp/(s.tp+s.fn),f1=2*prec*recall/(prec+recall);
+  const acc=(s.tp+s.tn)/(s.tp+s.fp+s.fn+s.tn);
+  const c=document.getElementById('evalCanvas');if(!c)return;
+  c.width=c.offsetWidth||500;const ctx=c.getContext('2d'),W=c.width,H=240;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#030508';ctx.fillRect(0,0,W,H);
+  const cells=[{v:s.tp,lbl:'TP',col:'#10B981'},{v:s.fp,lbl:'FP',col:'#EF4444'},{v:s.fn,lbl:'FN',col:'#F59E0B'},{v:s.tn,lbl:'TN',col:'#00C9FF'}];
+  const total=s.tp+s.fp+s.fn+s.tn;const cw=(W-80)/2,ch=(H-60)/2;
+  cells.forEach((cell,i)=>{const x=80+(i%2)*cw,y=30+Math.floor(i/2)*ch;const alpha=Math.sqrt(cell.v/total);ctx.fillStyle=cell.col+(Math.round(alpha*180)).toString(16).padStart(2,'0');ctx.fillRect(x,y,cw-4,ch-4);ctx.strokeStyle=cell.col;ctx.lineWidth=1.5;ctx.strokeRect(x,y,cw-4,ch-4);ctx.fillStyle='#fff';ctx.font='bold 18px IBM Plex Mono';ctx.textAlign='center';ctx.fillText(cell.v,x+cw/2,y+ch/2-5);ctx.font='11px IBM Plex Mono';ctx.fillStyle=cell.col;ctx.fillText(cell.lbl,x+cw/2,y+ch/2+14);});
+  ctx.fillStyle='#2A3A5A';ctx.font='9px IBM Plex Mono';ctx.textAlign='center';ctx.fillText('Predicted →',80+cw,25);ctx.save();ctx.translate(30,30+ch);ctx.rotate(-Math.PI/2);ctx.fillText('Actual →',0,0);ctx.restore();ctx.fillStyle='#00C9FF';ctx.font='9px IBM Plex Mono';ctx.textAlign='center';ctx.fillText('POS',80+cw/2,22);ctx.fillText('NEG',80+cw+cw/2,22);
+  document.getElementById('evalOut').textContent=`>>> ${s.label}\nAccuracy:  ${(acc*100).toFixed(1)}%\nPrecision: ${(prec*100).toFixed(1)}%\nRecall:    ${(recall*100).toFixed(1)}%\nF1 Score:  ${(f1*100).toFixed(1)}%\n\n${acc>0.9&&prec<0.7?'⚠️  High accuracy but low precision — imbalanced data!':'✅ Metrics look reasonable'}`;
+}
+
+// PROJECT
+let pipelineProgress=0;
+function buildProjectStats(){
+  const el=document.getElementById('projectStats');if(!el)return;
+  el.innerHTML=`<div class="stat"><div class="sv">891</div><div class="sl">Samples</div></div><div class="stat"><div class="sv">12</div><div class="sl">Features</div></div><div class="stat"><div class="sv">38%</div><div class="sl">Survived</div></div><div class="stat"><div class="sv">82%</div><div class="sl">CV Accuracy</div></div><div class="stat"><div class="sv">0.88</div><div class="sl">AUC-ROC</div></div><div class="stat"><div class="sv">0.79</div><div class="sl">F1 Score</div></div>`;
+}
+function drawPipelineBase(){
+  const c=document.getElementById('pipelineCanvas');if(!c)return;
+  c.width=c.offsetWidth||600;const ctx=c.getContext('2d'),W=c.width,H=200;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#030508';ctx.fillRect(0,0,W,H);
+  const steps=['Load','Clean','Engineer','Train','Evaluate'];const sw=W/steps.length;
+  steps.forEach((s,i)=>{const x=i*sw+sw/2,active=i<pipelineProgress;ctx.fillStyle=active?'#00C9FF20':'#0F1C36';ctx.fillRect(i*sw+10,60,sw-20,80);ctx.strokeStyle=active?'#00C9FF':'#0F1C36';ctx.lineWidth=active?2:1;ctx.strokeRect(i*sw+10,60,sw-20,80);ctx.fillStyle=active?'#00C9FF':'#2A3A5A';ctx.font='bold 10px IBM Plex Mono';ctx.textAlign='center';ctx.fillText(s,x,105);if(active){ctx.fillStyle='#10B981';ctx.font='18px IBM Plex Mono';ctx.fillText('✓',x,85);}if(i>0){ctx.strokeStyle='#2A3A5A';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(i*sw,100);ctx.lineTo(i*sw+10,100);ctx.stroke();}});
+  ctx.fillStyle='#2A3A5A';ctx.font='9px IBM Plex Mono';ctx.textAlign='left';ctx.fillText(`Pipeline progress: ${pipelineProgress}/5 steps`,10,30);
+  const progW=(pipelineProgress/5)*(W-20);ctx.fillStyle='#0F1C36';ctx.fillRect(10,42,W-20,8);ctx.fillStyle='#00C9FF';ctx.fillRect(10,42,progW,8);
+}
+const pipelineOutputs={load:`>>> pd.read_csv("titanic.csv")\nShape: (891, 12)\nFeatures: PassengerId, Survived, Pclass, Name, Sex, Age, SibSp, Parch, Ticket, Fare, Cabin, Embarked\nTarget: Survived (0=No, 1=Yes)\nMissing: Age(177), Cabin(687), Embarked(2)`,clean:`>>> After cleaning:\nFilled Age: median(28.0) for 177 missing\nDropped Cabin: 77% missing\nFilled Embarked: mode('S') for 2 missing\nRemoved 0 outliers\nShape: (891, 11)`,engineer:`>>> Feature engineering:\n+ Title extracted from Name: Mr(517), Miss(182), Mrs(125)\n+ FamilySize = SibSp + Parch + 1\n+ IsAlone = 1 if FamilySize==1 else 0\n+ AgeBin: Child(112), Teen(79), Adult(540), Senior(39)\n+ Sex encoded: male=0, female=1\nNew shape: (891, 16)`,train:`>>> RandomForestClassifier(n_estimators=200)\nFitting on 712 samples (80% train split)...\n✅ Training complete!\nTrain accuracy: 93.5%\nOOB score:      86.2%\nFeature importance:\n  Sex=0.28, Fare=0.22, Age=0.18, Pclass=0.15`,evaluate:`>>> Evaluation on 179 test samples:\nAccuracy:  82.1%\nPrecision: 81.3%\nRecall:    78.9%\nF1 Score:  80.1%\nAUC-ROC:   0.876\n\n✅ Model ready for deployment!`};
+function runPipeline(step){
+  const steps=['load','clean','engineer','train','evaluate'];const idx=steps.indexOf(step)+1;
+  pipelineProgress=Math.max(pipelineProgress,idx);
+  document.getElementById('pipelineOut').textContent=pipelineOutputs[step];
+  drawPipelineBase();
+}
+
+// INIT
+window.addEventListener('load',()=>{
+  runNumpy();buildPdTable();pdOp('head');drawDist();buildEdaStats();edaView('hist');buildChart();buildCleanTable();buildProjectStats();drawPipelineBase();
+  setInterval(()=>{const el=document.getElementById('dsLive');if(el)el.style.color=el.style.color==='#10B981'?'#2A3A5A':'#10B981';},800);
+});
+</script>
+</body>
+</html>
